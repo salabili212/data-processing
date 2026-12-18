@@ -1,6 +1,5 @@
-package com.pluralsight.loops;
+package com.pluralsight;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -23,35 +22,32 @@ public class Program {
         System.out.print("Enter a first or last name: ");
         String searchName = scanner.nextLine().trim();
 
-        List<Person> matches = new ArrayList<>();
-
-        for (Person person : people) {
-            if (person.getFirstName().equalsIgnoreCase(searchName)
-                    || person.getLastName().equalsIgnoreCase(searchName)) {
-                matches.add(person);
-            }
-        }
+        List<Person> matches = people.stream()
+                .filter(person -> person.getFirstName().equalsIgnoreCase(searchName)
+                        || person.getLastName().equalsIgnoreCase(searchName))
+                .toList();
 
         if (matches.isEmpty()) {
             System.out.println("No matches found.");
         }
 
-        for (Person person : matches) {
-            System.out.println(person.getFirstName() + " " + person.getLastName());
-        }
+        matches.forEach(person ->
+                System.out.println(person.getFirstName() + " " + person.getLastName()));
 
-        int totalAge = 0;
-        int oldest = people.get(0).getAge();
-        int youngest = oldest;
+        double averageAge = people.stream()
+                .mapToInt(Person::getAge)
+                .average()
+                .orElse(0.0);
 
-        for (Person person : people) {
-            int age = person.getAge();
-            totalAge += age;
-            oldest = Math.max(oldest, age);
-            youngest = Math.min(youngest, age);
-        }
+        int oldest = people.stream()
+                .mapToInt(Person::getAge)
+                .max()
+                .orElse(0);
 
-        double averageAge = (double) totalAge / people.size();
+        int youngest = people.stream()
+                .mapToInt(Person::getAge)
+                .min()
+                .orElse(0);
 
         System.out.printf("Average age: %.2f%n", averageAge);
         System.out.println("Oldest age: " + oldest);
